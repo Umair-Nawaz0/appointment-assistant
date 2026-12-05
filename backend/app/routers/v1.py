@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 from datetime import date as dt_date, datetime, time as dt_time, timedelta
 from typing import Any
 from uuid import UUID
@@ -20,7 +21,13 @@ router = APIRouter(prefix="/api/v1", tags=["Workflow v1 API"])
 
 
 def _verify_api_key(x_api_key: str | None = Header(None)) -> None:
-    if not x_api_key or x_api_key.strip() != settings.backend_api_key.strip():
+    expected = settings.backend_api_key.strip()
+    # Fail closed when BACKEND_API_KEY is unset, so a blank header can never match.
+    if (
+        not expected
+        or not x_api_key
+        or not hmac.compare_digest(x_api_key.strip().encode(), expected.encode())
+    ):
         raise AppError(401, "Invalid or missing X-API-Key header.", "UNAUTHORIZED")
 
 

@@ -193,6 +193,8 @@ psql -d apointment_assitant -f database/seed.sql
 cp .env.example .env
 ```
 
+Then set `BACKEND_API_KEY` in `.env` to a long random value (see the comment in `.env.example`). The backend and the n8n container both read it, and the `/api/v1` workflow endpoints reject all requests while it is empty.
+
 ### 3. Backend Setup
 ```bash
 python3 -m venv backend/.venv

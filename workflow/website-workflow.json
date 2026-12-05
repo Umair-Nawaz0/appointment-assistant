@@ -15,7 +15,7 @@
             {
               "id": "6a9e65c5-4e30-4d88-85d4-9e41dba9f8ee",
               "name": "backend_api_key",
-              "value": "appt_dcef54701d6e66eba727d4061616c70be6f1a8a450234f09ba585470e931c891",
+              "value": "={{ $env.BACKEND_API_KEY }}",
               "type": "string"
             }
           ]
