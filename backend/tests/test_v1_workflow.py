@@ -78,7 +78,11 @@ async def test_v1_workflow_endpoints(client: httpx.AsyncClient):
     assert get_conv.json()["conversation"]["current_state"] == "WAITING_FOR_DATE"
 
     # 5. Check date validation
-    future_date = (datetime.now(timezone.utc) + timedelta(days=7)).strftime("%Y-%m-%d")
+    # Use a Wednesday at least a week out: the demo business is closed on
+    # weekends, so "now + 7 days" made this test fail when run on Sat/Sun.
+    target = datetime.now(timezone.utc) + timedelta(days=7)
+    target += timedelta(days=(2 - target.weekday()) % 7)
+    future_date = target.strftime("%Y-%m-%d")
     val_date = await client.get(
         f"/api/v1/appointments/validate-date?business_id={business_id}&date={future_date}&time=10:00",
         headers=headers,
