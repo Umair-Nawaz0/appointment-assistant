@@ -23,8 +23,30 @@ async def client():
     await db.disconnect()
 
 
+@pytest.fixture
+def sent_codes(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+    """Capture verification/reset codes instead of emailing them.
+
+    The API no longer returns codes in responses (devCode was removed), so the
+    test reads them from the mail hooks the auth router calls.
+    """
+    from app.routers import auth
+
+    codes: dict[str, str] = {}
+
+    async def fake_send_verification(email: str, business_name: str, code: str) -> None:
+        codes["verification"] = code
+
+    async def fake_send_password_reset(email: str, business_name: str, code: str) -> None:
+        codes["reset"] = code
+
+    monkeypatch.setattr(auth, "send_verification", fake_send_verification)
+    monkeypatch.setattr(auth, "send_password_reset", fake_send_password_reset)
+    return codes
+
+
 @pytest.mark.anyio
-async def test_authentication_and_tenant_apis(client: httpx.AsyncClient):
+async def test_authentication_and_tenant_apis(client: httpx.AsyncClient, sent_codes: dict[str, str]):
     untrusted = await client.post(
         "/api/auth/forgot-password",
         headers={"Origin": "https://evil.example"},
@@ -48,7 +70,8 @@ async def test_authentication_and_tenant_apis(client: httpx.AsyncClient):
         "password": "Production123", "timezone": "Asia/Karachi", "industry": "Wellness",
     }, headers={"Origin": "http://127.0.0.1:5173"})
     assert signup.status_code == 201, signup.text
-    verification_code = signup.json()["devCode"]
+    assert "devCode" not in signup.json()
+    verification_code = sent_codes["verification"]
     wrong_code = "999999" if verification_code == "000000" else "000000"
     wrong_verification = await client.post(
         "/api/auth/verify-email", json={"email": email, "code": wrong_code}
@@ -229,7 +252,8 @@ async def test_authentication_and_tenant_apis(client: httpx.AsyncClient):
 
     forgot = await client.post("/api/auth/forgot-password", json={"email": email})
     assert forgot.status_code == 200, forgot.text
-    reset_code = forgot.json()["devCode"]
+    assert "devCode" not in forgot.json()
+    reset_code = sent_codes["reset"]
     reset = await client.post("/api/auth/reset-password", json={
         "email": email, "code": reset_code, "password": "Replacement456",
     })
