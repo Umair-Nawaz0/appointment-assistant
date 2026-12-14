@@ -38,6 +38,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
           pip install pytest
+      - name: Load database schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d appointment_assistant -v ON_ERROR_STOP=1 -f database/schema.sql
       - name: Run backend tests
         working-directory: backend
         run: |
