@@ -41,7 +41,7 @@ jobs:
       - name: Load database schema
         env:
           PGPASSWORD: postgres
-        run: psql -h localhost -U postgres -d appointment_assistant -v ON_ERROR_STOP=1 -f database/schema.sql
+        run: psql -h localhost -U postgres -d appointment_assistant -v ON_ERROR_STOP=1 -f database/schema.sql -f database/seed.sql
       - name: Run backend tests
         working-directory: backend
         run: |
