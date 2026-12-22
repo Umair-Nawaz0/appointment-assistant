@@ -1,233 +1,438 @@
-# AI Appointment Assistant — Multi-Tenant Dashboard & Automation Engine
+# AI Appointment Assistant — Backend, Database & n8n Automation
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-18-61DAFB.svg?logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-13%2B-4169E1.svg?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![n8n](https://img.shields.io/badge/n8n-Workflow%20Automation-FF6D5A.svg?logo=n8n&logoColor=white)](https://n8n.io/)
-[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-AI%20Agent-4285F4.svg?logo=google&logoColor=white)](https://ai.google.dev/)
-[![Vite](https://img.shields.io/badge/Vite-5.0%2B-646CFF.svg?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1.svg?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![n8n](https://img.shields.io/badge/n8n-2.49.8-FF6D5A.svg?logo=n8n&logoColor=white)](https://n8n.io/)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED.svg?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
----
+A multi-tenant appointment-booking engine for clinics and service businesses.
+It combines a FastAPI backend, a PostgreSQL database, and two n8n workflows:
+an AI booking workflow and a confirmation-email workflow.
 
-### The Problem It Solves
-Clinics and service businesses lose up to 40% of potential appointments due to unanswered calls after hours, slow manual messaging, and accidental double-booking. Reception staff spend hours on repetitive scheduling calls instead of attending to in-person clients. This platform automates the entire appointment booking and confirmation lifecycle 24/7 without requiring human staff.
+> **Scope of this repository:** backend, database, and n8n automation only.
+> The former React frontend was intentionally removed so a separate platform
+> can provide the user interface and call this API. There is no bundled web UI
+> in this repository; use the API docs, an API client, or your own frontend.
 
-### How It Solves It
-Patients converse naturally with an autonomous AI Agent (powered by Google Gemini & n8n) directly on the clinic's website. The agent validates real-time doctor availability against PostgreSQL, books conflict-free slots, and instantly triggers an automated workflow that generates an RFC-5545 `.ics` calendar invitation and delivers a branded confirmation email via Gmail.
+![System architecture diagram](docs/images/architecture.svg)
 
----
+*Architecture diagram generated from the repository structure. It is a diagram,
+not a screenshot.*
 
-### Quick Summary: What It Has Done & What It Does
-*(For readers who want a fast, clear overview without diving into the full technical specifications)*
+## What it does
 
-- **What It Has Done (The Foundation)**:
-  - **Multi-Tenant Database**: Created an enterprise PostgreSQL data model with strict tenant isolation, dynamic business hours, and holiday overrides.
-  - **FastAPI Async Backend**: Developed high-throughput REST APIs for appointments, customer profiles, and session security.
-  - **Admin Clinic Dashboard**: Built a responsive React 18 + TypeScript web dashboard for clinic owners to manage bookings and operational rules.
-- **What It Is Doing (The Active Automation)**:
-  - **Conversational Web Booking**: Engages clients in natural dialogue on the website to identify needs, suggest valid dates, and select open time slots.
-  - **Autonomous Tool Execution**: Invokes backend verification tools to prevent past dates, off-hours bookings, and schedule conflicts.
-  - **Instant Calendar & Email Dispatch**: Builds dynamic calendar files (`.ics`) for 1-click addition to Google Calendar, Apple Calendar, and Outlook, sending executive HTML confirmations automatically.
-  - **Fail-Safe Fallback**: Includes a built-in assistant engine that keeps booking operational even if external AI or workflow services experience temporary downtime.
+- Registers and authenticates businesses with email verification, password
+  reset, scrypt password hashing, and revocable database sessions.
+- Separates every tenant by `business_id` in the API and database.
+- Stores business hours, holiday/special-hour overrides, settings, customers,
+  conversations, messages, AI conversation state, and appointments.
+- Validates appointment dates, opening hours, booking windows, conflicts, and
+  daily capacity before booking.
+- Accepts public customer registration, chat, and direct booking requests.
+- Forwards chat to n8n, where a Gemini agent can call backend tools to validate
+  dates, check availability, book, and cancel appointments.
+- Falls back to a built-in backend assistant if n8n or Gemini is unavailable.
+- Generates confirmation email content and `.ics` calendar invitations.
+- Ships with demo seed data, Docker Compose, backend tests, and GitHub Actions CI.
 
-> [!NOTE]
-> **Evolution Note:** The platform is laser-focused on a frictionless **Website Chat Booking Portal** with **Direct Email & Calendar (.ics) Synchronization**, ensuring zero third-party messaging costs and guaranteed calendar delivery.
+## One-command quick start
 
----
+Requirements:
 
-## Table of Contents
+- Docker with Docker Compose v2
+- `curl`
+- `openssl` or Python 3 for local secret generation
 
-- [Quick Start (Docker Compose)](#quick-start-docker-compose)
-- [How the Automation Works](#how-the-automation-works)
-  - [1. Conversational Booking AI Workflow](#1-conversational-booking-ai-workflow)
-  - [2. Confirmation Email & Calendar Agent](#2-confirmation-email--calendar-agent)
-  - [3. Dual-Engine Resilience](#3-dual-engine-resilience)
-- [System Architecture](#system-architecture)
-- [Local Development Setup](#local-development-setup)
-- [API Surface & Endpoints](#api-surface--endpoints)
-- [Author](#author)
-
----
-
-## Quick Start (Docker Compose)
-
-Get the entire stack (FastAPI Backend, React Frontend, PostgreSQL, and n8n Automation Engine) running in under 2 minutes:
+Clone and start everything:
 
 ```bash
-# Clone the repository
 git clone https://github.com/Umair-Nawaz0/appointment-assistant.git
 cd appointment-assistant
+./start.sh
+```
 
-# Start all services
+`./start.sh` will:
+
+1. Check Docker, Compose, and the Docker daemon.
+2. Create `.env` from `.env.example` if needed.
+3. Replace placeholder database/backend/n8n secrets with locally generated
+   values without printing them.
+4. Build and start PostgreSQL, the database initializer, FastAPI, and n8n.
+5. Apply the schema on first database creation and the idempotent demo seed on
+   every start.
+6. Import the Gemini credential template and both n8n workflows, then publish
+   the workflows.
+7. Wait for backend and n8n health checks and print the local URLs.
+
+Direct Compose startup also works with local development defaults:
+
+```bash
 docker compose up -d --build
 ```
 
-**Live Local URLs:**
-- 🌐 **Patient Web Chat Portal**: [http://localhost:5173/chat](http://localhost:5173/chat)
-- 📊 **Admin Dashboard**: [http://localhost:5173](http://localhost:5173) (Demo: `owner@example.com` / `Password123!`)
-- 🔌 **FastAPI Swagger API Docs**: [http://localhost:4000/docs](http://localhost:4000/docs)
-- ⚙️ **n8n Automation Studio**: [http://localhost:5678](http://localhost:5678)
+Prefer `./start.sh` for a first run because it generates local secrets instead
+of using the Compose development defaults.
 
----
+### Local URLs
 
-## How the Automation Works
+| Service | URL |
+|---|---|
+| API root | <http://localhost:4000/> |
+| Swagger API docs | <http://localhost:4000/docs> |
+| ReDoc | <http://localhost:4000/redoc> |
+| Health check | <http://localhost:4000/api/health> |
+| n8n editor | <http://localhost:5678> |
+| PostgreSQL | `localhost:5433` |
 
-The platform operates an autonomous **two-stage automation pipeline** in n8n connected to FastAPI tools and PostgreSQL:
+All published ports are bound to `127.0.0.1` by default.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Patient as Patient / Client
-    participant Web as Web Chat Widget
-    participant API as FastAPI (/api/public/chat)
-    participant n8n as n8n AI Booking Engine
-    participant Gemini as Google Gemini LLM
-    participant DB as PostgreSQL 13+
-    participant Email as Email & Calendar Agent
-    participant Inbox as Patient Mailbox (Gmail/Outlook)
+### Demo business login
 
-    Patient->>Web: "Can I book a consultation next Tuesday at 3 PM?"
-    Web->>API: POST /api/public/chat
-    API->>n8n: Forward message + session context
-    n8n->>Gemini: Reason turn with business hours & memory
-    Gemini->>API: Tool call: validate_appointment_date & check_availability
-    API->>DB: Query open slots & verify holiday overrides
-    API-->>Gemini: Tuesday 3:00 PM is OPEN
-    Gemini-->>Web: "Tuesday at 3:00 PM is available. Shall I confirm your booking?"
-    Patient->>Web: "Yes, confirm it!"
-    Web->>API: POST /api/public/chat ("Yes, confirm it!")
-    API->>n8n: Forward confirmation
-    n8n->>Gemini: Reason turn: explicit confirmation
-    Gemini->>API: Tool call: book_appointment
-    API->>DB: Insert confirmed appointment record
-    par Instant User Confirmation
-        n8n-->>Web: "Your appointment is confirmed for Tuesday at 3:00 PM!"
-    and Automated Email & Calendar Delivery
-        n8n->>Email: Trigger confirmation agent with booking payload
-        Email->>Email: Generate RFC-5545 .ics Calendar file
-        Email->>Email: Compile executive HTML email template
-        Email->>Inbox: Send email with calendar attachment via Gmail
-        Inbox-->>Patient: Event automatically synced to Google Calendar / Apple Calendar
-    end
+Use this only for local API testing:
+
+```text
+Email:    owner@example.com
+Password: Password123!
 ```
 
-### 1. Conversational Booking AI Workflow ([`workflow/website-workflow.json`](workflow/website-workflow.json))
-- **Webhook Ingestion**: Captures incoming messages with conversation and customer context.
-- **Dynamic Context Loading**: Fetches the tenant's operating hours, timezone, holidays, and booking rules.
-- **Autonomous Tool Calling**: Gemini uses FastAPI tool endpoints (`validate-date`, `check-availability`, `book-appointment`, `cancel-appointment`) to guarantee factual responses.
-- **Deterministic State Tracking**: Updates structured progress in `conversation_state` (`WAITING_FOR_DATE`, `WAITING_FOR_SLOT`, `WAITING_FOR_CONFIRMATION`, `BOOKED`, `CANCELLED`).
-- **Sub-Workflow Dispatch**: When status reaches `BOOKED`, it automatically triggers the email agent.
+Example login request:
 
-### 2. Confirmation Email & Calendar Agent ([`workflow/send-email-workflow.json`](workflow/send-email-workflow.json))
-- **RFC-5545 `.ics` Generator**: Dynamically crafts a compliant calendar invite with exact start/end UTC timestamps, clinic location, and unique UID.
-- **Branded HTML Template**: Renders an executive email detailing clinic address, doctor notes, and preparation instructions.
-- **Gmail Integration**: Delivers the confirmation directly to the patient's inbox with the `.ics` file attached.
-
-### 3. Dual-Engine Resilience
-If n8n or the AI service ever experiences network timeouts or downtime, [`backend/app/routers/public.py`](backend/app/routers/public.py) immediately activates a **built-in direct assistant engine**. It executes database slot checks and books appointments natively so no patient request is lost.
-
----
-
-## System Architecture
-
-```mermaid
-flowchart TB
-    subgraph ClientLayer ["Client & Portal Layer"]
-        Portal["Public Patient Portal & Chat Widget<br/>(/chat, /book)"]
-        Dashboard["React 18 Admin Dashboard<br/>(TypeScript + Vite)"]
-    end
-
-    subgraph AutomationLayer ["n8n Workflow Automation Engine (Port 5678)"]
-        ChatWF["Website Booking Workflow<br/>(website-workflow.json)"]
-        Gemini["Google Gemini Chat LLM<br/>(LangChain + Window Memory)"]
-        EmailWF["Confirmation Email Agent<br/>(send-email-workflow.json)"]
-        ICS["RFC-5545 .ics Calendar Generator<br/>(Google/Apple/Outlook Sync)"]
-        GmailService["Gmail API / SMTP Dispatch"]
-    end
-
-    subgraph APILayer ["FastAPI Application Backend (Port 4000)"]
-        RouterPublic["Public Portal Router<br/>(/api/public/chat, /book)"]
-        RouterV1["Autonomous Agent Tool Router<br/>(/api/v1/appointments/*)"]
-        RouterAuth["Auth & Security Router<br/>(Sessions, Scrypt, OTP)"]
-        RouterBiz["Business & Schedule Router<br/>(Hours, Overrides, Settings)"]
-        RouterAppt["Appointment & Booking Router"]
-        FallbackEngine["Direct Assistant Fallback Engine<br/>(High-Availability Auto-Recovery)"]
-    end
-
-    subgraph DataLayer ["PostgreSQL 13+ Engine (Port 5432 / 5433)"]
-        DB[(Multi-Tenant Database:<br/>apointment_assitant)]
-        Tables["businesses | business_hours | schedule_overrides<br/>appointments | conversations | conversation_state | customers"]
-    end
-
-    Portal <--> |"User Chat Input & Booking UI"| RouterPublic
-    Dashboard <--> |"Vite Proxy /api (HttpOnly Session Auth)"| APILayer
-    RouterPublic <--> |"Webhook Forwarding"| ChatWF
-    ChatWF <--> |"Context & LangChain Tools"| Gemini
-    ChatWF --> |"Trigger on BOOKED status"| EmailWF
-    EmailWF --> ICS --> GmailService
-    Gemini <--> |"Tool Calls: validate-date, check-slots, book, cancel"| RouterV1
-    RouterPublic -.-> |"Emergency Fallback if n8n Offline"| FallbackEngine
-    APILayer <--> |"asyncpg Connection Pool"| DB
-```
-
----
-
-## Local Development Setup
-
-### 1. Database Setup
 ```bash
-# Create PostgreSQL database
-createdb apointment_assitant
-
-# Load authoritative schema
-psql -d apointment_assitant -f database/schema.sql
-
-# (Optional) Load sample demo data
-psql -d apointment_assitant -f database/seed.sql
+curl -i -c cookies.txt \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"owner@example.com","password":"Password123!"}' \
+  http://localhost:4000/api/auth/login
 ```
 
-### 2. Environment Configuration
+Then call an authenticated endpoint:
+
 ```bash
-cp .env.example .env
+curl -b cookies.txt http://localhost:4000/api/dashboard/summary
 ```
 
-Then set `BACKEND_API_KEY` in `.env` to a long random value (see the comment in `.env.example`). The backend and the n8n container both read it, and the `/api/v1` workflow endpoints reject all requests while it is empty.
+### Stop the stack
 
-### 3. Backend Setup
+```bash
+./stop.sh
+```
+
+Delete the local PostgreSQL and n8n volumes as well:
+
+```bash
+./stop.sh --volumes
+```
+
+> `--volumes` permanently deletes the local demo database and n8n state.
+
+## Architecture
+
+```text
+External platform / API client
+              |
+              | HTTP JSON
+              v
+       FastAPI backend :4000
+          |             |
+          |             +---- webhook ----> n8n :5678
+          |                                  |
+          |                                  +--> Gemini agent
+          |                                  +--> backend /api/v1 tools
+          |                                  +--> confirmation-email workflow
+          v
+    PostgreSQL 16 :5433
+```
+
+Compose services:
+
+| Service | Purpose |
+|---|---|
+| `db` | PostgreSQL 16 database |
+| `db-init` | One-shot schema creation and idempotent demo seed |
+| `backend` | FastAPI API on container port 4000 |
+| `n8n` | Workflow engine on container port 5678; imports/publishes repository workflows before startup |
+
+Inside the Compose network, the backend reaches PostgreSQL at `db:5432` and
+n8n at `http://n8n:5678`. n8n reaches the backend at `http://backend:4000`.
+Those service names are internal; your browser uses the localhost URLs above.
+
+## Repository structure
+
+```text
+appointment-assistant/
+├── backend/
+│   ├── app/
+│   │   ├── routers/          # auth, business, appointments, customers,
+│   │   │                     # conversations, dashboard, public, v1 tools
+│   │   ├── config.py         # environment-backed settings
+│   │   ├── db.py             # asyncpg PostgreSQL pool
+│   │   ├── mail.py           # SMTP/Gmail and console email delivery
+│   │   ├── scheduling.py     # availability and conflict validation
+│   │   └── security.py       # password, session, and auth-code hashing
+│   ├── tests/                # backend integration tests
+│   ├── Dockerfile
+│   └── requirements.txt
+├── credentials/
+│   └── google-gemini-api.json  # environment-variable template, no real key
+├── database/
+│   ├── schema.sql            # authoritative PostgreSQL schema
+│   ├── seed.sql              # idempotent local demo data
+│   ├── migrations/           # historical migration
+│   └── erd/                  # entity-relationship diagram files
+├── docs/images/              # architecture and workflow diagrams
+├── scripts/
+│   ├── db-init.sh            # schema + seed initializer
+│   ├── n8n-bootstrap.sh      # workflow/credential import and publish
+│   ├── configure-gmail.py    # optional Gmail SMTP helper
+│   └── setup-gmail.sh
+├── workflow/
+│   ├── website-workflow.json       # AI booking workflow, 23 nodes
+│   └── send-email-workflow.json    # confirmation email workflow, 11 nodes
+├── docker-compose.yml
+├── start.sh
+└── stop.sh
+```
+
+## n8n workflows
+
+The repository workflows are the source of truth. On every n8n container start,
+`scripts/n8n-bootstrap.sh` imports the credential templates that exist,
+imports both workflows, and publishes them. Edits made only inside the n8n
+editor can therefore be overwritten on restart; export intentional changes
+back into `workflow/*.json`.
+
+### 1. AI booking workflow
+
+File: [`workflow/website-workflow.json`](workflow/website-workflow.json)
+
+![n8n website workflow diagram](docs/images/n8n-website-workflow.svg)
+
+*Workflow diagram redrawn from the actual 23-node workflow JSON. It is not a
+screenshot.*
+
+Flow:
+
+1. FastAPI forwards a public chat message to the n8n `chat` webhook.
+2. n8n validates the chat session through FastAPI `/api/v1`.
+3. n8n loads business context and saved conversation state.
+4. The Gemini agent replies or calls backend tools:
+   `validate_appointment_date`, `check_availability`, `book_appointment`, and
+   `cancel_appointment`.
+5. n8n saves the updated conversation state through FastAPI.
+6. After a confirmed booking, n8n calls the confirmation-email workflow.
+
+### 2. Confirmation-email workflow
+
+File: [`workflow/send-email-workflow.json`](workflow/send-email-workflow.json)
+
+![n8n confirmation email workflow diagram](docs/images/n8n-email-workflow.svg)
+
+*Workflow diagram redrawn from the actual 11-node workflow JSON. It is not a
+screenshot.*
+
+Flow:
+
+1. Receives appointment details by webhook or sub-workflow execution.
+2. Validates and normalizes customer, business, date, time, and timezone data.
+3. Generates an RFC 5545 `.ics` calendar invitation.
+4. Builds a branded HTML confirmation email.
+5. Sends it through the n8n Gmail node after a Gmail OAuth2 credential is
+   connected and selected in n8n.
+
+## Optional provider setup
+
+The stack starts without real provider keys. Public booking and the backend
+fallback can still be tested locally, and email defaults to console mode.
+
+### Gemini
+
+Add a key to `.env`:
+
+```dotenv
+GEMINI_API_KEY=your-key-here
+```
+
+Then restart:
+
+```bash
+./stop.sh
+./start.sh
+```
+
+The tracked `credentials/google-gemini-api.json` is only a template that reads
+`GEMINI_API_KEY` from the n8n container environment. It contains no real key.
+
+### Gmail / SMTP email
+
+For backend email delivery, set these values in `.env`:
+
+```dotenv
+MAIL_MODE=smtp
+GMAIL_SENDER_EMAIL=you@example.com
+GMAIL_APP_PASSWORD=your-google-app-password
+MAIL_FROM=Appointment Assistant <you@example.com>
+```
+
+Use a Google App Password, not the normal Google account password. The helper
+script can test Gmail SMTP and prepare an n8n SMTP credential file:
+
+```bash
+./scripts/setup-gmail.sh
+```
+
+The n8n confirmation workflow uses a Gmail OAuth2 node. Connect a Gmail OAuth2
+credential in the n8n editor and select it on the
+`Send Client Confirmation via Gmail` node. Generated credential exports belong
+in `credentials/gmail-oauth2.json` or `credentials/gmail-smtp.json`; those files
+are gitignored and must never be committed.
+
+## Environment variables
+
+`./start.sh` creates `.env`. Important values:
+
+| Variable | Purpose |
+|---|---|
+| `PGDATABASE`, `PGUSER`, `PGPASSWORD` | PostgreSQL database, user, and password |
+| `PG_HOST_PORT` | Host PostgreSQL port, default `5433` |
+| `BACKEND_HOST_PORT` | Host API port, default `4000` |
+| `N8N_HOST_PORT` | Host n8n port, default `5678` |
+| `BACKEND_API_KEY` | Shared secret for n8n calls to `/api/v1` |
+| `N8N_ENCRYPTION_KEY` | Encrypts credentials stored by n8n; keep stable |
+| `CLIENT_ORIGINS` | Comma-separated browser origins allowed by CORS |
+| `GEMINI_API_KEY` | Optional Gemini key |
+| `MAIL_MODE` | `console` for local logs or `smtp` for real delivery |
+| `GMAIL_SENDER_EMAIL`, `GMAIL_APP_PASSWORD` | Optional Gmail SMTP sender |
+| `GENERIC_TIMEZONE`, `TZ` | n8n timezone, default `Asia/Karachi` |
+
+Never commit `.env`. If you change `PGPASSWORD` after the database volume has
+been created, PostgreSQL will still expect the old password until you update
+the role password or delete the local volume with `./stop.sh --volumes`.
+
+## API overview
+
+Interactive documentation is available at <http://localhost:4000/docs>.
+
+| Area | Examples |
+|---|---|
+| System | `GET /`, `GET /api/health` |
+| Public | `GET /api/public/businesses`, `GET /api/public/clinic-info`, `POST /api/public/customers/register`, `POST /api/public/chat`, `POST /api/public/book` |
+| Auth | `POST /api/auth/signup`, `POST /api/auth/verify-email`, `POST /api/auth/login`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `GET /api/auth/me`, `POST /api/auth/logout` |
+| Business | `GET/PUT /api/business`, `GET/PUT /api/business/settings`, `GET/PUT /api/business/hours`, `PUT/DELETE /api/business/overrides/{date}` |
+| Operations | `/api/appointments`, `/api/customers`, `/api/conversations`, `GET /api/dashboard/summary` |
+| n8n tools | `POST /api/v1/chat/sessions/validate`, `GET /api/v1/businesses/{id}/context`, `GET /api/v1/appointments/check-availability`, `POST /api/v1/appointments/book`, `POST /api/v1/appointments/cancel` |
+
+`/api/v1` requires the `X-API-Key` header to match `BACKEND_API_KEY`.
+Authenticated business endpoints use an HttpOnly session cookie.
+
+## Database
+
+PostgreSQL contains 11 operational tables:
+
+| Table | Purpose |
+|---|---|
+| `businesses` | Tenant and login root |
+| `business_settings` | Booking duration, window, capacity, and policies |
+| `business_hours` | Weekly opening hours |
+| `business_schedule_overrides` | Holidays and special hours |
+| `customers` | Tenant-owned customer profiles |
+| `business_auth_codes` | Hashed verification/reset codes |
+| `business_sessions` | Hashed revocable sessions |
+| `conversations` | Customer chat streams |
+| `conversation_messages` | Individual messages |
+| `conversation_state` | Current AI booking state |
+| `appointments` | Booked appointments and contact snapshots |
+
+Authoritative schema: [`database/schema.sql`](database/schema.sql)
+Demo seed: [`database/seed.sql`](database/seed.sql)
+Database notes: [`database/README.md`](database/README.md)
+
+## Tests and CI
+
+GitHub Actions validates shell scripts, Compose configuration, workflow JSON,
+schema loading, running the seed twice, and the backend test suite against
+PostgreSQL.
+
+Run backend tests locally against a test PostgreSQL database with the schema
+and seed loaded:
+
 ```bash
 python3 -m venv backend/.venv
-source backend/.venv/bin/activate
-pip install -r backend/requirements.txt
+backend/.venv/bin/pip install -r backend/requirements.txt
+backend/.venv/bin/pytest backend/tests -q
 ```
 
-### 4. Frontend & Run
+## Troubleshooting
+
+### Docker is not running
+
+Start Docker Desktop or the Docker daemon, then run `./start.sh` again.
+
+### A localhost port is already in use
+
+Change `BACKEND_HOST_PORT`, `N8N_HOST_PORT`, or `PG_HOST_PORT` in `.env`, then
+restart. Update `APP_URL`, `CLIENT_ORIGINS`, `N8N_EDITOR_BASE_URL`, and
+`WEBHOOK_URL` if you change the API or n8n port.
+
+### Backend cannot connect to PostgreSQL
+
+Check the initializer and database logs:
+
 ```bash
-npm install
-npm run dev
+docker compose logs db db-init backend
 ```
 
----
+If the database password was changed after the volume was created, either
+restore the old password in `.env`, update the PostgreSQL role password, or
+reset local data with `./stop.sh --volumes` and start again.
 
-## API Surface & Endpoints
+### n8n workflow cannot call the backend
 
-| Category | Method | Endpoint | Description |
-| :--- | :---: | :--- | :--- |
-| **Public Portal** | `POST` | `/api/public/chat` | Patient chat endpoint routing to n8n AI agent with local fallback |
-| **Public Portal** | `GET` | `/api/public/clinic-info` | Fetch business hours, address, and booking policy |
-| **Public Portal** | `POST` | `/api/public/book` | Direct appointment reservation |
-| **AI Agent Tools** | `GET` | `/api/v1/appointments/validate-date` | Verify date against business days and holiday closures |
-| **AI Agent Tools** | `GET` | `/api/v1/appointments/check-availability` | Calculate real-time available time slots |
-| **AI Agent Tools** | `POST` | `/api/v1/appointments/book` | Atomically reserve slot and commit appointment |
-| **AI Agent Tools** | `POST` | `/api/v1/appointments/cancel` | Cancel active appointment with reason tracking |
-| **Admin Auth** | `POST` | `/api/auth/login` | Authenticate tenant & issue HttpOnly session cookie |
-| **Admin Business** | `GET/PUT` | `/api/business/hours` | Configure weekly operational hours schedule |
-| **Admin Appointments**| `GET` | `/api/appointments` | List and filter clinic appointments |
+Confirm both containers are running and that `BACKEND_API_KEY` is the same for
+the backend and n8n services. Inside Compose, n8n must use
+`http://backend:4000`, not `http://localhost:4000`.
 
----
+### Gemini or Gmail does not work
+
+The stack intentionally starts without provider credentials. Add
+`GEMINI_API_KEY` for Gemini. For email, configure SMTP values or connect a
+Gmail OAuth2 credential in n8n and select it on the Gmail node.
+
+### View logs
+
+```bash
+docker compose logs -f backend n8n db db-init
+```
+
+## Security notes
+
+- Keep `.env` and generated credential exports out of Git.
+- Rotate any API key that was ever committed or shared. Removing a secret from
+  the current tree does not remove it from Git history.
+- Keep `N8N_ENCRYPTION_KEY` stable and private.
+- The demo login is for local testing only.
+- Published Compose ports bind to localhost. Put a reverse proxy, HTTPS,
+  stronger rate limiting, backups, monitoring, and secret management in front
+  of this stack before exposing it publicly.
+- `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` is required by the current workflows so
+  they can read `BACKEND_API_KEY`, service URLs, and provider settings from the
+  container environment. Only import workflows you trust.
+
+## Current limitations and roadmap
+
+- No bundled frontend or admin UI in this repository.
+- No WhatsApp, Instagram, CRM, Google Calendar sync, Zoom, payments, or
+  subscription billing integration.
+- No staff/resource calendars or service catalogue yet.
+- Reminder/no-show automation is not implemented as a scheduler.
+- Public cancel/reschedule links are not complete.
+- Production deployment, backups, monitoring, and migration tooling still need
+  to be added before multi-client production use.
 
 ## Author
 
-**Umair Nawaz**  
-- GitHub: [@Umair-Nawaz0](https://github.com/Umair-Nawaz0)
+**Umair Nawaz**
+GitHub: [@Umair-Nawaz0](https://github.com/Umair-Nawaz0)
+
+## License
+
+MIT. See [LICENSE](LICENSE).

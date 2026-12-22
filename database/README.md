@@ -7,7 +7,7 @@ registration. When a customer enters the appointment booking flow, their require
 contact details are collected, a customer profile is created and linked to the conversation,
 and the appointment is scheduled after availability verification and confirmation.
 
-The platform consists of 11 operational tables. The business itself is the only dashboard
+The platform consists of 11 operational tables. The business itself is the only API
 authentication principal; there is no separate users table. Two narrowly scoped support tables
 provide one-time email codes and revocable sessions.
 
@@ -19,7 +19,7 @@ provide one-time email codes and revocable sessions.
 - `enums.sql`, `constraints.sql`, and `indexes.sql` are focused copies of the
   matching definitions in `schema.sql` for review and maintenance. Do not run
   them after `schema.sql`, because the objects already exist.
-- `seed.sql` inserts one small, internally consistent demo tenant.
+- `seed.sql` idempotently inserts one small, internally consistent demo tenant. The demo login is `owner@example.com` / `Password123!` for local testing only.
 - `erd/database_erd.pdf` is the single ERD artifact.
 
 ## Tables (11 Operational Tables)
@@ -42,7 +42,7 @@ provide one-time email codes and revocable sessions.
 
 - A business owns its credentials, settings, hours, schedule overrides, customers,
   conversations, and appointments. Authentication codes and sessions cascade with the business.
-- Dashboard login is intentionally one business email and password per tenant.
+- Business login is intentionally one business email and password per tenant.
 - Anonymous visitors can chat naturally with the AI assistant. `conversations.customer_id`
   is nullable. When the visitor initiates an appointment booking flow, their contact details
   (`name`, `phone`, `email`) are collected, a `customers` row is created, and the conversation is
@@ -85,12 +85,12 @@ daily booking cap.
 ## Live Localhost Database
 
 PostgreSQL 13 or newer is required for the built-in `gen_random_uuid()` default (PostgreSQL 15+ for `ON DELETE SET NULL (column)`).
-The deployed database is named `apointment_assitant` and is owned by the local PostgreSQL role `umair`.
+The deployed database is named `appointment_assistant` and is created by Docker Compose with the role configured in `.env`.
 
 To reproduce the deployment from the project root:
 
 ```bash
-psql -X --set=ON_ERROR_STOP=1 --dbname=apointment_assitant \
+psql -X --set=ON_ERROR_STOP=1 --dbname=appointment_assistant \
   --file=database/schema.sql
 ```
 
@@ -99,7 +99,7 @@ psql -X --set=ON_ERROR_STOP=1 --dbname=apointment_assitant \
 The seed is optional and should be used only in development or testing:
 
 ```bash
-psql -X --set=ON_ERROR_STOP=1 --dbname=apointment_assitant \
+psql -X --set=ON_ERROR_STOP=1 --dbname=appointment_assistant \
   --file=database/seed.sql
 ```
 
@@ -109,6 +109,6 @@ After loading `schema.sql` into a clean database, regenerate the snapshot with:
 
 ```bash
 pg_dump --schema-only --no-owner --no-privileges \
-  --schema=public --dbname=apointment_assitant \
+  --schema=public --dbname=appointment_assistant \
   --file=database/schema_snapshot.sql
 ```

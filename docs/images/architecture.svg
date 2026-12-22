@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="988" viewBox="0 0 1800 988" font-family="Arial, Helvetica, sans-serif">
+<rect width="1800" height="988" fill="#0b1220"/>
+<text x="40" y="62" font-size="42" font-weight="700" fill="#f8fafc">AI Appointment Assistant — Architecture</text>
+<text x="40" y="102" font-size="22" fill="#cbd5e1">Backend + database + n8n only · no bundled frontend</text>
+<rect x="1370" y="28" width="390" height="48" rx="24" fill="#0f766e"/><text x="1565" y="60" text-anchor="middle" font-size="20" font-weight="700" fill="white">DIAGRAM — NOT A SCREENSHOT</text>
+<text x="40.0" y="155" font-size="24" font-weight="700" fill="#60a5fa">EXTERNAL</text>
+<rect x="40.0" y="175" width="377.5" height="98" rx="14" fill="#111c30" stroke="#60a5fa" stroke-width="2"/>
+<text x="58.0" y="209" font-size="23" font-weight="700" fill="#f8fafc">API client / platform</text>
+<text x="58.0" y="236" font-size="18" fill="#cbd5e1">Website, app, or service calling</text>
+<text x="58.0" y="258" font-size="18" fill="#cbd5e1">the API</text>
+<path d="M 228.75 273 L 228.75 293" stroke="#60a5fa" stroke-width="3" marker-end="url(#a)"/>
+<rect x="40.0" y="293" width="377.5" height="98" rx="14" fill="#111c30" stroke="#60a5fa" stroke-width="2"/>
+<text x="58.0" y="327" font-size="23" font-weight="700" fill="#f8fafc">Booking requests</text>
+<text x="58.0" y="354" font-size="18" fill="#cbd5e1">Chat and direct booking</text>
+<path d="M 228.75 391 L 228.75 411" stroke="#60a5fa" stroke-width="3" marker-end="url(#a)"/>
+<rect x="40.0" y="411" width="377.5" height="98" rx="14" fill="#111c30" stroke="#60a5fa" stroke-width="2"/>
+<text x="58.0" y="445" font-size="23" font-weight="700" fill="#f8fafc">Business API calls</text>
+<text x="58.0" y="472" font-size="18" fill="#cbd5e1">Authenticated tenant access</text>
+<path d="M 425.5 230 L 479.5 230" stroke="#e2e8f0" stroke-width="4" marker-end="url(#a)"/>
+<text x="487.5" y="155" font-size="24" font-weight="700" fill="#2dd4bf">FASTAPI :4000</text>
+<rect x="487.5" y="175" width="377.5" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="505.5" y="209" font-size="23" font-weight="700" fill="#f8fafc">Public endpoints</text>
+<text x="505.5" y="236" font-size="18" fill="#cbd5e1">Chat, clinic info, direct booking</text>
+<path d="M 676.25 273 L 676.25 293" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="487.5" y="293" width="377.5" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="505.5" y="327" font-size="23" font-weight="700" fill="#f8fafc">Auth &amp; business</text>
+<text x="505.5" y="354" font-size="18" fill="#cbd5e1">Sessions, hours, overrides</text>
+<path d="M 676.25 391 L 676.25 411" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="487.5" y="411" width="377.5" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="505.5" y="445" font-size="23" font-weight="700" fill="#f8fafc">Appointments &amp; customers</text>
+<text x="505.5" y="472" font-size="18" fill="#cbd5e1">Tenant-scoped operations</text>
+<path d="M 676.25 509 L 676.25 529" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="487.5" y="529" width="377.5" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="505.5" y="563" font-size="23" font-weight="700" fill="#f8fafc">Conversations +</text>
+<text x="505.5" y="590" font-size="23" font-weight="700" fill="#f8fafc">dashboard</text>
+<text x="505.5" y="617" font-size="18" fill="#cbd5e1">State and summary API</text>
+<path d="M 676.25 627 L 676.25 647" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="487.5" y="647" width="377.5" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="505.5" y="681" font-size="23" font-weight="700" fill="#f8fafc">/api/v1 n8n tools</text>
+<text x="505.5" y="708" font-size="18" fill="#cbd5e1">Validate, availability, book,</text>
+<text x="505.5" y="730" font-size="18" fill="#cbd5e1">cancel</text>
+<path d="M 676.25 745 L 676.25 765" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="487.5" y="765" width="377.5" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="505.5" y="799" font-size="23" font-weight="700" fill="#f8fafc">Fallback assistant</text>
+<text x="505.5" y="826" font-size="18" fill="#cbd5e1">Works if n8n/Gemini is down</text>
+<path d="M 873.0 230 L 927.0 230" stroke="#e2e8f0" stroke-width="4" marker-end="url(#a)"/>
+<text x="935.0" y="155" font-size="24" font-weight="700" fill="#fb923c">n8n :5678</text>
+<rect x="935.0" y="175" width="377.5" height="98" rx="14" fill="#111c30" stroke="#fb923c" stroke-width="2"/>
+<text x="953.0" y="209" font-size="23" font-weight="700" fill="#f8fafc">Website workflow</text>
+<text x="953.0" y="236" font-size="18" fill="#cbd5e1">23 nodes, Gemini agent + tools</text>
+<path d="M 1123.75 273 L 1123.75 293" stroke="#fb923c" stroke-width="3" marker-end="url(#a)"/>
+<rect x="935.0" y="293" width="377.5" height="98" rx="14" fill="#111c30" stroke="#fb923c" stroke-width="2"/>
+<text x="953.0" y="327" font-size="23" font-weight="700" fill="#f8fafc">Gemini agent</text>
+<text x="953.0" y="354" font-size="18" fill="#cbd5e1">Optional GEMINI_API_KEY</text>
+<path d="M 1123.75 391 L 1123.75 411" stroke="#fb923c" stroke-width="3" marker-end="url(#a)"/>
+<rect x="935.0" y="411" width="377.5" height="98" rx="14" fill="#111c30" stroke="#fb923c" stroke-width="2"/>
+<text x="953.0" y="445" font-size="23" font-weight="700" fill="#f8fafc">Email workflow</text>
+<text x="953.0" y="472" font-size="18" fill="#cbd5e1">11 nodes, .ics + Gmail</text>
+<path d="M 1123.75 509 L 1123.75 529" stroke="#fb923c" stroke-width="3" marker-end="url(#a)"/>
+<rect x="935.0" y="529" width="377.5" height="98" rx="14" fill="#111c30" stroke="#fb923c" stroke-width="2"/>
+<text x="953.0" y="563" font-size="23" font-weight="700" fill="#f8fafc">Triggered on BOOKED</text>
+<text x="953.0" y="590" font-size="18" fill="#cbd5e1">Confirmation dispatch</text>
+<path d="M 1320.5 230 L 1374.5 230" stroke="#e2e8f0" stroke-width="4" marker-end="url(#a)"/>
+<text x="1382.5" y="155" font-size="24" font-weight="700" fill="#a78bfa">POSTGRESQL :5433</text>
+<rect x="1382.5" y="175" width="377.5" height="98" rx="14" fill="#111c30" stroke="#a78bfa" stroke-width="2"/>
+<text x="1400.5" y="209" font-size="23" font-weight="700" fill="#f8fafc">Default Compose db</text>
+<text x="1400.5" y="236" font-size="18" fill="#cbd5e1">PostgreSQL 16</text>
+<path d="M 1571.25 273 L 1571.25 293" stroke="#a78bfa" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1382.5" y="293" width="377.5" height="98" rx="14" fill="#111c30" stroke="#a78bfa" stroke-width="2"/>
+<text x="1400.5" y="327" font-size="23" font-weight="700" fill="#f8fafc">db-init</text>
+<text x="1400.5" y="354" font-size="18" fill="#cbd5e1">Schema + idempotent seed</text>
+<path d="M 1571.25 391 L 1571.25 411" stroke="#a78bfa" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1382.5" y="411" width="377.5" height="98" rx="14" fill="#111c30" stroke="#a78bfa" stroke-width="2"/>
+<text x="1400.5" y="445" font-size="23" font-weight="700" fill="#f8fafc">11 tables</text>
+<text x="1400.5" y="472" font-size="18" fill="#cbd5e1">Businesses to appointments</text>
+<path d="M 1571.25 509 L 1571.25 529" stroke="#a78bfa" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1382.5" y="529" width="377.5" height="98" rx="14" fill="#111c30" stroke="#a78bfa" stroke-width="2"/>
+<text x="1400.5" y="563" font-size="23" font-weight="700" fill="#f8fafc">asyncpg pool</text>
+<text x="1400.5" y="590" font-size="18" fill="#cbd5e1">All access through FastAPI</text>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#e2e8f0"/></marker></defs>
+<text x="40" y="953" font-size="18" fill="#94a3b8">Generated from repository files. No credentials shown.</text></svg>

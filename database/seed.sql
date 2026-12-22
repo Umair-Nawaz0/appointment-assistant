@@ -19,7 +19,7 @@ VALUES (
     '00000000-0000-4000-8000-000000000001',
     'Demo Wellness Studio',
     'owner@example.com',
-    'seed-only-password-hash-not-for-authentication',
+    'scrypt$6170706f696e746d656e742d64656d6f$fda9e84bf9c9a0e1f0da9c4abf93dcb4973119e3b47866dcb8bb5fc9e79d2eb9856025b6ecca45b259f43cd6cf25d0f0730798da77e9baf72a7790c412a934fa',
     '42 Wellness Avenue',
     'Karachi',
     'Sindh',
@@ -28,8 +28,15 @@ VALUES (
     'Wellness',
     'Asia/Karachi',
     'ACTIVE',
-    TIMESTAMPTZ '2030-01-01 00:00:00+00'
-);
+    CURRENT_TIMESTAMP
+)
+ON CONFLICT (id) DO UPDATE SET
+    name = EXCLUDED.name,
+    email = EXCLUDED.email,
+    password_hash = EXCLUDED.password_hash,
+    timezone = EXCLUDED.timezone,
+    status = EXCLUDED.status,
+    email_verified_at = COALESCE(businesses.email_verified_at, CURRENT_TIMESTAMP);
 
 INSERT INTO business_settings (
     business_id,
@@ -52,7 +59,8 @@ VALUES (
     true,
     true,
     true
-);
+)
+ON CONFLICT (business_id) DO NOTHING;
 
 INSERT INTO business_hours (business_id, day_of_week, opens_at, closes_at)
 VALUES
@@ -60,7 +68,8 @@ VALUES
     ('00000000-0000-4000-8000-000000000001', 'TUESDAY', '09:00', '17:00'),
     ('00000000-0000-4000-8000-000000000001', 'WEDNESDAY', '09:00', '17:00'),
     ('00000000-0000-4000-8000-000000000001', 'THURSDAY', '09:00', '17:00'),
-    ('00000000-0000-4000-8000-000000000001', 'FRIDAY', '09:00', '17:00');
+    ('00000000-0000-4000-8000-000000000001', 'FRIDAY', '09:00', '17:00')
+ON CONFLICT (business_id, day_of_week) DO NOTHING;
 
 INSERT INTO business_schedule_overrides (
     business_id,
@@ -73,7 +82,8 @@ VALUES (
     DATE '2030-01-01',
     true,
     'New Year holiday'
-);
+)
+ON CONFLICT (business_id, override_date) DO NOTHING;
 
 INSERT INTO customers (
     id,
@@ -88,7 +98,8 @@ VALUES (
     'Demo Customer',
     '+923001234567',
     'demo.customer@example.com'
-);
+)
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO conversations (
     id,
@@ -105,7 +116,8 @@ VALUES (
     'demo-website-thread-001',
     'ACTIVE',
     TIMESTAMPTZ '2030-01-10 09:00:00+05'
-);
+)
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO conversation_messages (
     id,
@@ -128,7 +140,8 @@ VALUES (
     'demo-message-001',
     '{"source":"website_widget"}'::jsonb,
     TIMESTAMPTZ '2030-01-10 09:01:00+05'
-);
+)
+ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO conversation_state (
     conversation_id,
@@ -147,7 +160,8 @@ VALUES (
     '{"customer_email":"demo.customer@example.com","customer_phone":"+923001234567"}'::jsonb,
     'Customer selected an available morning appointment.',
     'Please confirm your appointment details.'
-);
+)
+ON CONFLICT (conversation_id) DO NOTHING;
 
 INSERT INTO appointments (
     id,
@@ -172,6 +186,7 @@ VALUES (
     'Demo Customer',
     '+923001234567',
     'demo.customer@example.com'
-);
+)
+ON CONFLICT (id) DO NOTHING;
 
 COMMIT;

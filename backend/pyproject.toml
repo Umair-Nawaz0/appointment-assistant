@@ -1,7 +1,7 @@
 [project]
 name = "appointment-assistant-api"
 version = "1.0.0"
-description = "FastAPI backend for the Appointment Assistant dashboard"
+description = "FastAPI backend for the Appointment Assistant API and n8n workflows"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.115,<1",

@@ -1,36 +1,31 @@
 # FastAPI backend
 
-This is the Python backend for Appointment Assistant. It preserves the existing
-`/api` contract used by the React dashboard and connects to the PostgreSQL
-database configured in the project-root `.env`.
+This directory contains the Appointment Assistant API. It provides business
+authentication, tenant-scoped appointment/customer/conversation APIs, public
+booking/chat endpoints, and the `/api/v1` tool endpoints used by n8n.
 
-## Run with Uvicorn
-
-From the project root:
+The supported local setup is the repository root one-command stack:
 
 ```bash
+./start.sh
+```
+
+That starts PostgreSQL, initializes the schema and demo seed, starts this API
+on <http://localhost:4000>, and starts n8n on <http://localhost:5678>.
+
+For backend-only development against an existing PostgreSQL database:
+
+```bash
+python3 -m venv backend/.venv
+backend/.venv/bin/pip install -r backend/requirements.txt
 backend/.venv/bin/uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 4000
 ```
 
-Or from the `backend` directory:
+Health: <http://127.0.0.1:4000/api/health>
+API docs: <http://127.0.0.1:4000/docs>
+
+Run tests against a test PostgreSQL database with the schema and seed loaded:
 
 ```bash
-.venv/bin/uvicorn app.main:app --reload --host 127.0.0.1 --port 4000
-```
-
-API health: <http://127.0.0.1:4000/api/health>
-
-Interactive documentation: <http://127.0.0.1:4000/docs>
-
-## Fresh installation
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-```
-
-Run the test suite against a test PostgreSQL database with:
-
-```bash
-.venv/bin/pytest -q tests
+backend/.venv/bin/pytest backend/tests -q
 ```

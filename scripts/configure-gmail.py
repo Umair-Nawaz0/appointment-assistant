@@ -136,7 +136,7 @@ def configure_n8n_smtp(sender: str, password: str) -> bool:
 
     # Import into running n8n container if available
     cmd = (
-        "docker exec appointment-assistant-n8n "
+        "docker compose exec -T n8n "
         "n8n import:credentials --input=/bootstrap/credentials/gmail-smtp.json >/dev/null 2>&1"
     )
     res = os.system(cmd)
@@ -194,7 +194,7 @@ def main():
                     entered_key = input("Enter your 16-character App Password: ").strip()
                     if entered_email and entered_key:
                         save_env_var("GMAIL_SENDER_EMAIL", entered_email)
-                        save_env_var("GMAIL_API_SECRET_KEY", entered_key)
+                        save_env_var("GMAIL_APP_PASSWORD", entered_key)
                         save_env_var("SMTP_USER", entered_email)
                         save_env_var("SMTP_PASSWORD", entered_key)
                         save_env_var("MAIL_MODE", "smtp")
@@ -209,7 +209,7 @@ def main():
     if not sender_email or not secret_key:
         print("\n❌ Setup incomplete. Please add your credentials to .env:")
         print("   GMAIL_SENDER_EMAIL=your-email@gmail.com")
-        print("   GMAIL_API_SECRET_KEY=your-16-char-app-password")
+        print("   GMAIL_APP_PASSWORD=your-16-char-app-password")
         print("\nThen run this script again: ./scripts/setup-gmail.sh")
         sys.exit(1)
 
@@ -230,7 +230,7 @@ def main():
 
     # Restart backend container to pick up new env vars if running
     print("\n🔄 Syncing backend service...")
-    os.system("docker restart appointment-assistant-backend >/dev/null 2>&1 || true")
+    os.system("docker compose restart backend >/dev/null 2>&1 || true")
     print("✓ Backend service synced with new Gmail settings.")
 
     # Send test email if requested or prompt
@@ -254,7 +254,7 @@ def main():
             print(f"❌ Failed: {send_msg}")
     else:
         print(f"\n💡 To send a test email at any time, run:")
-        print(f"   ./scripts/setup-gmail.sh --test umairknawaz@gmail.com")
+        print(f"   ./scripts/setup-gmail.sh --test you@example.com")
 
     print("\n" + "=" * 64)
     print(" ✅ Gmail Integration is Fully Configured and Ready!")

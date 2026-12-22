@@ -18,7 +18,7 @@ def anyio_backend():
 async def client():
     await db.connect()
     transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://localhost:5173") as api:
+    async with httpx.AsyncClient(transport=transport, base_url="http://localhost:4000") as api:
         yield api
     await db.disconnect()
 
@@ -56,19 +56,19 @@ async def test_authentication_and_tenant_apis(client: httpx.AsyncClient, sent_co
     preflight = await client.options(
         "/api/auth/signup",
         headers={
-            "Origin": "http://127.0.0.1:5173",
+            "Origin": "http://127.0.0.1:4000",
             "Access-Control-Request-Method": "POST",
             "Access-Control-Request-Headers": "content-type",
         },
     )
     assert preflight.status_code == 200
-    assert preflight.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"
+    assert preflight.headers["access-control-allow-origin"] == "http://127.0.0.1:4000"
 
     email = f"fastapi-{time.time_ns()}@example.com"
     signup = await client.post("/api/auth/signup", json={
         "businessName": "FastAPI Test Studio", "email": email,
         "password": "Production123", "timezone": "Asia/Karachi", "industry": "Wellness",
-    }, headers={"Origin": "http://127.0.0.1:5173"})
+    }, headers={"Origin": "http://127.0.0.1:4000"})
     assert signup.status_code == 201, signup.text
     assert "devCode" not in signup.json()
     verification_code = sent_codes["verification"]

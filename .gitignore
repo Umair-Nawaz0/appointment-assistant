@@ -1,42 +1,28 @@
-# Environment variables and secrets (NEVER commit to GitHub)
+# Local environment and secrets
 .env
 .env.*
-.env.local
 !.env.example
 
-# OAuth credentials (contain encrypted tokens)
+# Generated n8n credential exports. The tracked Gemini file is only an
+# environment-variable template and contains no key.
 credentials/*.json
 !credentials/.gitkeep
+!credentials/google-gemini-api.json
 
-# Dependencies
-node_modules/
-frontend/node_modules/
-
-# Production builds
-dist/
-frontend/dist/
-backend/dist/
-*.tsbuildinfo
-
-# Python environments and cache
+# Python
 .venv/
 backend/.venv/
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
 .pytest_cache/
 
-# Logs and runtime data
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-coverage/
+# Runtime data and logs
 data/*
 !data/.gitkeep
+*.log
+coverage/
 
-# OS and system files
+# Editors and operating systems
 .DS_Store
 Thumbs.db
 .vscode/

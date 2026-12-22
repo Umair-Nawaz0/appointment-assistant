@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1224" viewBox="0 0 1800 1224" font-family="Arial, Helvetica, sans-serif">
+<rect width="1800" height="1224" fill="#0b1220"/>
+<text x="40" y="62" font-size="42" font-weight="700" fill="#f8fafc">n8n Website Booking Workflow</text>
+<text x="40" y="102" font-size="22" fill="#cbd5e1">workflow/website-workflow.json · 23 nodes · redrawn in reading order</text>
+<rect x="1370" y="28" width="390" height="48" rx="24" fill="#0f766e"/><text x="1565" y="60" text-anchor="middle" font-size="20" font-weight="700" fill="white">DIAGRAM — NOT A SCREENSHOT</text>
+<text x="40.0" y="155" font-size="24" font-weight="700" fill="#60a5fa">NODES 1–8</text>
+<rect x="40.0" y="175" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#60a5fa" stroke-width="2"/>
+<text x="58.0" y="209" font-size="23" font-weight="700" fill="#f8fafc">Workflow Config</text>
+<text x="58.0" y="236" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 303.3333333333333 273 L 303.3333333333333 293" stroke="#60a5fa" stroke-width="3" marker-end="url(#a)"/>
+<rect x="40.0" y="293" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#60a5fa" stroke-width="2"/>
+<text x="58.0" y="327" font-size="23" font-weight="700" fill="#f8fafc">Validate Chat Session</text>
+<text x="58.0" y="354" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 303.3333333333333 391 L 303.3333333333333 411" stroke="#60a5fa" stroke-width="3" marker-end="url(#a)"/>
+<rect x="40.0" y="411" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#60a5fa" stroke-width="2"/>
+<text x="58.0" y="445" font-size="23" font-weight="700" fill="#f8fafc">Classify Message</text>
+<text x="58.0" y="472" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 303.3333333333333 509 L 303.3333333333333 529" stroke="#60a5fa" stroke-width="3" marker-end="url(#a)"/>
+<rect x="40.0" y="529" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#60a5fa" stroke-width="2"/>
+<text x="58.0" y="563" font-size="23" font-weight="700" fill="#f8fafc">Get Business Context</text>
+<text x="58.0" y="590" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 303.3333333333333 627 L 303.3333333333333 647" stroke="#60a5fa" stroke-width="3" marker-end="url(#a)"/>
+<rect x="40.0" y="647" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#60a5fa" stroke-width="2"/>
+<text x="58.0" y="681" font-size="23" font-weight="700" fill="#f8fafc">If</text>
+<text x="58.0" y="708" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 303.3333333333333 745 L 303.3333333333333 765" stroke="#60a5fa" stroke-width="3" marker-end="url(#a)"/>
+<rect x="40.0" y="765" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#60a5fa" stroke-width="2"/>
+<text x="58.0" y="799" font-size="23" font-weight="700" fill="#f8fafc">Google Gemini Chat Model</text>
+<text x="58.0" y="826" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 303.3333333333333 863 L 303.3333333333333 883" stroke="#60a5fa" stroke-width="3" marker-end="url(#a)"/>
+<rect x="40.0" y="883" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#60a5fa" stroke-width="2"/>
+<text x="58.0" y="917" font-size="23" font-weight="700" fill="#f8fafc">Webhook</text>
+<text x="58.0" y="944" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 303.3333333333333 981 L 303.3333333333333 1001" stroke="#60a5fa" stroke-width="3" marker-end="url(#a)"/>
+<rect x="40.0" y="1001" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#60a5fa" stroke-width="2"/>
+<text x="58.0" y="1035" font-size="23" font-weight="700" fill="#f8fafc">Respond to Webhook1</text>
+<text x="58.0" y="1062" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 574.6666666666666 230 L 628.6666666666666 230" stroke="#e2e8f0" stroke-width="4" marker-end="url(#a)"/>
+<text x="636.6666666666666" y="155" font-size="24" font-weight="700" fill="#2dd4bf">NODES 9–16</text>
+<rect x="636.6666666666666" y="175" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="654.6666666666666" y="209" font-size="23" font-weight="700" fill="#f8fafc">Get Conversation State</text>
+<text x="654.6666666666666" y="236" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 900.0 273 L 900.0 293" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="636.6666666666666" y="293" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="654.6666666666666" y="327" font-size="23" font-weight="700" fill="#f8fafc">Merge</text>
+<text x="654.6666666666666" y="354" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 900.0 391 L 900.0 411" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="636.6666666666666" y="411" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="654.6666666666666" y="445" font-size="23" font-weight="700" fill="#f8fafc">AI Agent</text>
+<text x="654.6666666666666" y="472" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 900.0 509 L 900.0 529" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="636.6666666666666" y="529" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="654.6666666666666" y="563" font-size="23" font-weight="700" fill="#f8fafc">check_availability</text>
+<text x="654.6666666666666" y="590" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 900.0 627 L 900.0 647" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="636.6666666666666" y="647" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="654.6666666666666" y="681" font-size="23" font-weight="700" fill="#f8fafc"></text>
+<text x="654.6666666666666" y="708" font-size="23" font-weight="700" fill="#f8fafc">validate_appointment_date</text>
+<text x="654.6666666666666" y="735" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 900.0 745 L 900.0 765" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="636.6666666666666" y="765" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="654.6666666666666" y="799" font-size="23" font-weight="700" fill="#f8fafc">cancel_appointment</text>
+<text x="654.6666666666666" y="826" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 900.0 863 L 900.0 883" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="636.6666666666666" y="883" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="654.6666666666666" y="917" font-size="23" font-weight="700" fill="#f8fafc">book_appointment</text>
+<text x="654.6666666666666" y="944" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 900.0 981 L 900.0 1001" stroke="#2dd4bf" stroke-width="3" marker-end="url(#a)"/>
+<rect x="636.6666666666666" y="1001" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#2dd4bf" stroke-width="2"/>
+<text x="654.6666666666666" y="1035" font-size="23" font-weight="700" fill="#f8fafc">Save Conversation State</text>
+<text x="654.6666666666666" y="1062" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 1171.3333333333333 230 L 1225.3333333333333 230" stroke="#e2e8f0" stroke-width="4" marker-end="url(#a)"/>
+<text x="1233.3333333333333" y="155" font-size="24" font-weight="700" fill="#fb923c">NODES 17–23</text>
+<rect x="1233.3333333333333" y="175" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#fb923c" stroke-width="2"/>
+<text x="1251.3333333333333" y="209" font-size="23" font-weight="700" fill="#f8fafc">Build Conversation</text>
+<text x="1251.3333333333333" y="236" font-size="23" font-weight="700" fill="#f8fafc">Update</text>
+<text x="1251.3333333333333" y="263" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 1496.6666666666665 273 L 1496.6666666666665 293" stroke="#fb923c" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1233.3333333333333" y="293" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#fb923c" stroke-width="2"/>
+<text x="1251.3333333333333" y="327" font-size="23" font-weight="700" fill="#f8fafc">Get Conversation State</text>
+<text x="1251.3333333333333" y="354" font-size="23" font-weight="700" fill="#f8fafc">Direct</text>
+<text x="1251.3333333333333" y="381" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 1496.6666666666665 391 L 1496.6666666666665 411" stroke="#fb923c" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1233.3333333333333" y="411" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#fb923c" stroke-width="2"/>
+<text x="1251.3333333333333" y="445" font-size="23" font-weight="700" fill="#f8fafc">Conversation Memory</text>
+<text x="1251.3333333333333" y="472" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 1496.6666666666665 509 L 1496.6666666666665 529" stroke="#fb923c" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1233.3333333333333" y="529" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#fb923c" stroke-width="2"/>
+<text x="1251.3333333333333" y="563" font-size="23" font-weight="700" fill="#f8fafc">Route Context Response</text>
+<text x="1251.3333333333333" y="590" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 1496.6666666666665 627 L 1496.6666666666665 647" stroke="#fb923c" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1233.3333333333333" y="647" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#fb923c" stroke-width="2"/>
+<text x="1251.3333333333333" y="681" font-size="23" font-weight="700" fill="#f8fafc">Is Booking Confirmed?</text>
+<text x="1251.3333333333333" y="708" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 1496.6666666666665 745 L 1496.6666666666665 765" stroke="#fb923c" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1233.3333333333333" y="765" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#fb923c" stroke-width="2"/>
+<text x="1251.3333333333333" y="799" font-size="23" font-weight="700" fill="#f8fafc">Prepare Appointment</text>
+<text x="1251.3333333333333" y="826" font-size="23" font-weight="700" fill="#f8fafc">Email &amp; ICS</text>
+<text x="1251.3333333333333" y="853" font-size="18" fill="#cbd5e1">n8n node</text>
+<path d="M 1496.6666666666665 863 L 1496.6666666666665 883" stroke="#fb923c" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1233.3333333333333" y="883" width="526.6666666666666" height="98" rx="14" fill="#111c30" stroke="#fb923c" stroke-width="2"/>
+<text x="1251.3333333333333" y="917" font-size="23" font-weight="700" fill="#f8fafc">Deliver Confirmation</text>
+<text x="1251.3333333333333" y="944" font-size="23" font-weight="700" fill="#f8fafc">Email</text>
+<text x="1251.3333333333333" y="971" font-size="18" fill="#cbd5e1">n8n node</text>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#e2e8f0"/></marker></defs>
+<text x="40" y="1189" font-size="18" fill="#94a3b8">Generated from repository files. No credentials shown.</text></svg>
