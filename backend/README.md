@@ -7,7 +7,7 @@ booking/chat endpoints, and the `/api/v1` tool endpoints used by n8n.
 The supported local setup is the repository root one-command stack:
 
 ```bash
-./start.sh
+bash start.sh
 ```
 
 That starts PostgreSQL, initializes the schema and demo seed, starts this API

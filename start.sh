@@ -8,7 +8,7 @@ cd "$PROJECT_DIR"
 
 if ! command -v docker >/dev/null 2>&1; then
   echo "Error: Docker is not installed or is not on PATH." >&2
-  echo "Install Docker Desktop or Docker Engine, then run ./start.sh again." >&2
+  echo "Install Docker Desktop or Docker Engine, then run bash start.sh again." >&2
   exit 1
 fi
 if ! docker compose version >/dev/null 2>&1; then
@@ -118,6 +118,6 @@ Optional provider setup:
 
 Useful commands:
   Logs:           docker compose logs -f
-  Stop:           ./stop.sh
-  Stop + volumes: ./stop.sh --volumes   (deletes local DB/n8n data)
+  Stop:           bash stop.sh
+  Stop + volumes: bash stop.sh --volumes   (deletes local DB/n8n data)
 EOF

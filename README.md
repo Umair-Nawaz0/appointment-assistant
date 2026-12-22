@@ -49,10 +49,10 @@ Clone and start everything:
 ```bash
 git clone https://github.com/Umair-Nawaz0/appointment-assistant.git
 cd appointment-assistant
-./start.sh
+bash start.sh
 ```
 
-`./start.sh` will:
+`bash start.sh` will:
 
 1. Check Docker, Compose, and the Docker daemon.
 2. Create `.env` from `.env.example` if needed.
@@ -71,7 +71,7 @@ Direct Compose startup also works with local development defaults:
 docker compose up -d --build
 ```
 
-Prefer `./start.sh` for a first run because it generates local secrets instead
+Prefer `bash start.sh` for a first run because it generates local secrets instead
 of using the Compose development defaults.
 
 ### Local URLs
@@ -114,13 +114,13 @@ curl -b cookies.txt http://localhost:4000/api/dashboard/summary
 ### Stop the stack
 
 ```bash
-./stop.sh
+bash stop.sh
 ```
 
 Delete the local PostgreSQL and n8n volumes as well:
 
 ```bash
-./stop.sh --volumes
+bash stop.sh --volumes
 ```
 
 > `--volumes` permanently deletes the local demo database and n8n state.
@@ -255,8 +255,8 @@ GEMINI_API_KEY=your-key-here
 Then restart:
 
 ```bash
-./stop.sh
-./start.sh
+bash stop.sh
+bash start.sh
 ```
 
 The tracked `credentials/google-gemini-api.json` is only a template that reads
@@ -288,7 +288,7 @@ are gitignored and must never be committed.
 
 ## Environment variables
 
-`./start.sh` creates `.env`. Important values:
+`bash start.sh` creates `.env`. Important values:
 
 | Variable | Purpose |
 |---|---|
@@ -306,7 +306,7 @@ are gitignored and must never be committed.
 
 Never commit `.env`. If you change `PGPASSWORD` after the database volume has
 been created, PostgreSQL will still expect the old password until you update
-the role password or delete the local volume with `./stop.sh --volumes`.
+the role password or delete the local volume with `bash stop.sh --volumes`.
 
 ## API overview
 
@@ -365,7 +365,7 @@ backend/.venv/bin/pytest backend/tests -q
 
 ### Docker is not running
 
-Start Docker Desktop or the Docker daemon, then run `./start.sh` again.
+Start Docker Desktop or the Docker daemon, then run `bash start.sh` again.
 
 ### A localhost port is already in use
 
@@ -383,7 +383,7 @@ docker compose logs db db-init backend
 
 If the database password was changed after the volume was created, either
 restore the old password in `.env`, update the PostgreSQL role password, or
-reset local data with `./stop.sh --volumes` and start again.
+reset local data with `bash stop.sh --volumes` and start again.
 
 ### n8n workflow cannot call the backend
 
